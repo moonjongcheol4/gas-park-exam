@@ -77,6 +77,13 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
 .box input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px;width:100%}
 .box ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .err{color:var(--red);font-weight:700;min-height:1.4em}
+.guide{width:min(780px,100%);max-height:none}
+.guide h3{font-family:var(--fd);font-weight:400;font-size:22px;color:var(--accent);margin:6px 0 0}
+.guide ol,.guide ul{margin:0;padding-left:22px;display:grid;gap:6px}
+.guide li b{color:var(--fg)}
+.guide .tbl td,.guide .tbl th{padding:6px}
+.gbox{background:var(--panel2);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.6}
+.gbtn{background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:4px 12px;font-weight:700;cursor:pointer;min-height:36px}
 .done canvas{width:100%;border-radius:12px;border:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);border-radius:12px;padding:10px 18px;z-index:20;max-width:90vw}
 @media(max-width:900px){.scene{grid-template-columns:1fr}.app{height:auto}}
@@ -85,7 +92,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
   <div class="bar">
     <div class="brand"><small>기체의 압력과 부피 · 수행평가</small><b>기체 놀이공원 설계소</b></div>
     <div class="tabs" id="tabs"></div>
-    <div class="who"><span id="sv" class="sv ok">저장됨</span><span id="me">-</span><span>남은 시간 <b id="clock">25:00</b></span></div>
+    <div class="who"><button class="gbtn" id="gopen" type="button">안내 보기</button><span id="sv" class="sv ok">저장됨</span><span id="me">-</span><span>남은 시간 <b id="clock">25:00</b></span></div>
   </div>
   <div class="scene">
     <div class="stage"><canvas id="cv"></canvas></div>
@@ -123,18 +130,55 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
   </div>
 </div>
 
-<div class="ov" id="login"><form class="box" id="lf">
-  <h2>기체 놀이공원 설계소</h2>
-  <ul class="hint">
-    <li>놀이기구 4개 중 <b>1개</b>를 골라 완성합니다.</li>
-    <li>시험 작동은 <b>3번</b>뿐이고, 모든 시도는 선생님께 기록됩니다.</li>
-    <li>시간은 <b>25분</b>입니다. 시간이 끝나면 쓴 내용까지 자동으로 제출됩니다.</li>
-    <li>다른 앱이나 페이지로 나가면 나간 횟수와 시간이 기록됩니다.</li>
+<template id="guideTpl">
+  <h3>이 평가는</h3>
+  <div class="gbox">수업에서 배운 <b>기체의 압력과 부피 사이의 관계</b>를 이용해 놀이기구를 완성하는 평가입니다. 놀이기구 4개 중 <b>1개만</b> 골라 <b>25분</b> 안에 끝냅니다. 네 놀이기구 모두 <b>12칸짜리 공기통</b>의 누르개를 밀어 움직입니다.</div>
+  <h3>진행 순서</h3>
+  <ol>
+    <li><b>놀이기구 고르기</b> · 오른쪽 그림 카드나 위쪽 탭에서 고릅니다. 첫 시험 작동 전까지는 바꿀 수 있고, 작동을 시작하면 바꿀 수 없습니다.</li>
+    <li><b>공기통 고르기</b> · 막힌 공기통과 구멍 난 공기통 중 하나를 고릅니다. 어느 쪽이 알맞을지 생각해서 고르세요.</li>
+    <li><b>작동 전 예측 쓰기</b> · 누르개를 몇 칸까지 밀면 성공할지, 그 까닭과 함께 씁니다. 다섯 글자 이상 써야 다음 단계가 열립니다.</li>
+    <li><b>누르개 밀고 시험 작동</b> · 막대를 움직여 누르개를 몇 칸까지 밀지 정하고 <b>▶ 작동!</b>을 누릅니다. 기회는 <b>3번</b>뿐입니다. 실패하면 결과를 보고 다시 생각해서 도전하세요. 성공한 뒤에는 더 하지 않아도 됩니다.</li>
+    <li><b>설명 쓰기</b> · ① 부피와 압력이 어떻게 변했고 둘이 어떤 관계인지, ② 압력이 커진 까닭을 <b>입자 모형</b>으로 씁니다.</li>
+    <li><b>제출하기</b> · 제출하면 고칠 수 없습니다. 제출 뒤 나오는 <b>인증 카드</b>를 이미지로 저장해 두세요.</li>
+  </ol>
+  <h3>화면 보는 법</h3>
+  <ul>
+    <li><b>공기의 부피</b> · 공기통에 남은 칸 수입니다. "처음의 1/2"은 처음 부피의 절반이라는 뜻입니다.</li>
+    <li><b>공기의 압력</b> · 처음 압력의 몇 배인지 보여 줍니다. "3/2배"처럼 분수로 나오기도 합니다.</li>
+    <li><b>압력계</b>와 왼쪽 아래 <b>벽 충돌 횟수</b> · 누를 때 어떻게 변하는지 잘 보세요. 설명을 쓸 때 근거가 됩니다.</li>
   </ul>
+  <h3>점수</h3>
+  <table class="tbl"><thead><tr><th></th><th>입자 모형으로 설명</th><th>관계만 설명</th><th>설명 부족</th></tr></thead>
+  <tbody><tr><th>놀이기구 성공</th><td>10점</td><td>8점</td><td>2점</td></tr><tr><th>참여 (성공 못 함)</th><td>6점</td><td>4점</td><td>2점</td></tr></tbody></table>
+  <div class="hint">성공해도 설명이 부족하면 2점입니다. 설명이 점수를 가장 크게 가릅니다.</div>
+  <h3>꼭 지킬 것</h3>
+  <ul>
+    <li>쓰는 내용은 <b>자동으로 저장</b>됩니다. 위쪽 "저장됨" 표시를 확인하세요.</li>
+    <li>창이 닫히거나 태블릿이 꺼져도 같은 학번·이름으로 다시 들어오면 <b>이어서</b> 할 수 있습니다. 시간은 처음 시작한 때부터 계속 흐릅니다.</li>
+    <li>다른 앱이나 페이지로 나가면 <b>나간 횟수와 시간이 선생님께 기록</b>됩니다.</li>
+    <li>모든 시험 작동 기록은 선생님께 남습니다.</li>
+    <li>25분이 끝나면 그때까지 쓴 내용이 <b>자동으로 제출</b>됩니다.</li>
+    <li>이 안내는 시험 중에도 위쪽 <b>안내 보기</b> 버튼으로 다시 볼 수 있습니다. 안내를 보는 동안에도 시간은 흐릅니다.</li>
+  </ul>
+</template>
+<div class="ov" id="login" style="place-items:start center"><form class="box guide" id="lf">
+  <h2>기체 놀이공원 설계소 <span class="hint" style="font-family:var(--fb);font-size:15px">· 수행평가 안내</span></h2>
+  <div id="guideA"></div>
+  <h3>시작하기</h3>
+  <div class="hint">안내를 끝까지 읽었으면 학번과 이름을 입력하고 시작하세요. <b>시작하기를 누르는 순간 25분이 시작됩니다.</b></div>
   <input id="sid" inputmode="numeric" autocomplete="off" placeholder="학번 5자리 (예: 10302)">
   <input id="snm" autocomplete="off" placeholder="이름">
   <div class="err" id="lerr"></div>
   <button class="btn primary" id="lbtn">시작하기</button></form></div>
+
+<div class="ov" id="guideOv" hidden style="place-items:start center"><div class="box guide">
+  <div class="row" style="justify-content:space-between"><h2>평가 안내</h2><button class="btn" id="gclose">닫고 계속하기</button></div>
+  <div id="guideB"></div><button class="btn primary" id="gclose2">닫고 계속하기</button></div></div>
+
+<div class="ov" id="runOv" hidden><div class="box">
+  <h2>시험 작동을 시작할까요?</h2><p id="rmsg"></p>
+  <div class="row"><button class="btn primary" id="ryes" style="flex:1">작동 시작</button><button class="btn" id="rno" style="flex:1">돌아가기</button></div></div></div>
 
 <div class="ov" id="confirmOv" hidden><div class="box">
   <h2>정말 제출할까요?</h2><p id="cmsg">제출하면 더 이상 고칠 수 없습니다.</p>
@@ -383,8 +427,16 @@ function finish(){
   queueSave();
 }
 function resetPiston(){ S.v=12; S.result=null; S.launch=null; escaping=[]; if(W) seed(); upd(); }
+$('guideA').innerHTML=$('guideB').innerHTML=$('guideTpl').innerHTML;
+$('gopen').onclick=()=>$('guideOv').hidden=false;
+$('gclose').onclick=$('gclose2').onclick=()=>$('guideOv').hidden=true;
+function startRun(){ resetPiston(); S.anim={t0:performance.now(),to:S.plan}; upd(); }
+$('ryes').onclick=()=>{ $('runOv').hidden=true; startRun(); };
+$('rno').onclick=()=>$('runOv').hidden=true;
 $('target').oninput=e=>{ S.plan=+e.target.value; upd(); };
-$('run').onclick=()=>{ if(S.tries.length>=MAX_TRIES||S.locked) return; resetPiston(); S.anim={t0:performance.now(),to:S.plan}; upd(); };
+$('run').onclick=()=>{ if(S.tries.length>=MAX_TRIES||S.locked) return;
+  if(!S.tries.length){ $('rmsg').innerHTML=`고른 놀이기구는 <b>${RIDES[S.ride].name}</b>입니다. 첫 시험 작동을 시작하면 <b>다른 놀이기구로 바꿀 수 없어요.</b> 계속할까요?`; $('runOv').hidden=false; return; }
+  startRun(); };
 $('back').onclick=()=>{ if(!S.anim && !(S.launch&&S.launch.t<1)) resetPiston(); };
 ['pred','e1','e2'].forEach(id=>{ $(id).oninput=onType; $(id).onblur=()=>{ clearTimeout(saveTimer); queueSave(); }; });
 
