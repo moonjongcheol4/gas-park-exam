@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기체 놀이공원 설계소</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Student page for the gas pressure-volume ride assessment. Theme: '나만의 과학실' (dark lab). */
+:root{--bg:#08121a;--panel:#0f1d27;--panel2:#162a36;--line:#27414f;--fg:#eef4f6;--muted:#9db3bd;--accent:#ffcf4a;--cool:#7cc4ff;--warm:#ff9a5c;--mint:#6be3a2;--red:#ff5d6c;--stage:#060d13;
+--fd:"Do Hyeon","IBM Plex Sans KR","Malgun Gothic",sans-serif;--fb:"IBM Plex Sans KR","Malgun Gothic",sans-serif;--fn:"IBM Plex Mono",Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--fb);word-break:keep-all}
+button,input,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%;padding:10px 16px 14px;gap:10px}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15}.brand small{font-size:12px;color:var(--muted)}
+.brand b{font-family:var(--fd);font-weight:400;font-size:26px;color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.tab{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer;color:var(--muted);min-height:44px}
+.tab .n{font-family:var(--fn);font-size:13px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--fg)}
+.tab .t{font-weight:700;font-size:15px}
+.tab[aria-selected=true]{background:var(--panel2);border-color:var(--accent);color:var(--fg)}
+.tab[aria-selected=true] .n{background:var(--accent);color:#1d1503}
+.tab:disabled{opacity:.35;cursor:default}
+.who{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--muted)}
+.who b{font-family:var(--fn);color:var(--fg);font-size:20px}
+.who b.low{color:var(--red)}
+.sv{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--panel2)}
+.sv.ok{color:var(--mint)}.sv.ing{color:var(--accent)}.sv.bad{color:var(--red)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;min-height:0}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:440px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+h2{font-family:var(--fd);font-weight:400;font-size:30px;line-height:1.2;margin:0}
+h2 .ac{color:var(--accent)}
+.key{border-left:4px solid var(--accent);background:var(--panel2);border-radius:4px 10px 10px 4px;padding:10px 14px;font-size:17px}
+.key b{color:var(--accent)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:grid;gap:6px;text-align:left}
+.rc:hover{border-color:var(--accent)}
+.rc b{font-family:var(--fd);font-weight:400;font-size:24px;color:var(--accent)}
+.rc span{font-size:14px;color:var(--muted);line-height:1.4}
+.rc svg{width:100%;height:70px}
+.step{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+.step.lock{opacity:.35;pointer-events:none}
+.step.done{border-color:var(--mint)}
+.sh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.sh i{font-style:normal;font-family:var(--fn);font-size:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--panel2)}
+.step.done .sh i{background:var(--mint);color:#04261a}
+.hint{font-size:14px;color:var(--muted)}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;display:grid;gap:4px;justify-items:center;text-align:center;font-size:15px}
+.part svg{width:60px;height:60px}
+.part[aria-pressed=true]{border-color:var(--accent);background:#1f2f24}
+.part small{color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:70px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--accent);height:34px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700;font-size:16px;min-height:44px}
+.btn.primary{background:var(--accent);color:#1d1503;border-color:var(--accent)}
+.btn.link{background:transparent;border:0;color:var(--muted);text-decoration:underline;font-weight:500;min-height:32px;padding:4px}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--panel2);border-radius:12px;padding:8px 12px;display:grid}
+.stat small{font-size:13px;color:var(--muted)}
+.stat b{font-family:var(--fn);font-size:22px;line-height:1.3}
+.stat.co b{color:var(--cool)}.stat.wa b{color:var(--warm)}
+.stat em{font-style:normal;font-size:13px;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:5px 4px;text-align:center}
+.tbl th{background:var(--panel2);color:var(--muted);font-size:13px}
+.ok{color:var(--mint);font-weight:700}.no{color:var(--red);font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(3,8,12,.86);display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(520px,100%);display:grid;gap:12px}
+.box input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px;width:100%}
+.box ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.err{color:var(--red);font-weight:700;min-height:1.4em}
+.done canvas{width:100%;border-radius:12px;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);border-radius:12px;padding:10px 18px;z-index:20;max-width:90vw}
+@media(max-width:900px){.scene{grid-template-columns:1fr}.app{height:auto}}
+</style></head><body>
+<div class="app">
+  <div class="bar">
+    <div class="brand"><small>기체의 압력과 부피 · 수행평가</small><b>기체 놀이공원 설계소</b></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="who"><span id="sv" class="sv ok">저장됨</span><span id="me">-</span><span>남은 시간 <b id="clock">25:00</b></span></div>
+  </div>
+  <div class="scene">
+    <div class="stage"><canvas id="cv"></canvas></div>
+    <div class="side" id="side">
+      <div id="pickView">
+        <h2>만들 <span class="ac">놀이기구</span>를 하나 고르세요</h2>
+        <p class="hint">네 놀이기구 모두 공기통의 공기를 눌러 움직입니다. 하나만 골라 완성하면 됩니다. 첫 시험 작동 전까지는 바꿀 수 있어요.</p>
+        <div class="pick" id="pick"></div>
+      </div>
+      <div id="workView" hidden style="display:flex;flex-direction:column;gap:12px">
+        <h2 id="rtitle"></h2>
+        <div class="key" id="rkey"></div>
+        <button class="btn link" id="change" style="justify-self:start;align-self:flex-start">다른 놀이기구로 바꾸기</button>
+        <div class="step" id="s1"><div class="sh"><i>1</i>공기통 고르기</div><div class="parts" id="parts"></div></div>
+        <div class="step lock" id="s2"><div class="sh"><i>2</i>작동 전 예측</div>
+          <div class="hint">누르개를 몇 칸까지 밀면 성공할까요? 그렇게 생각한 까닭은?</div>
+          <textarea id="pred" maxlength="500"></textarea></div>
+        <div class="step lock" id="s3"><div class="sh"><i>3</i>누르개 밀고 시험 작동</div>
+          <div class="row" style="justify-content:space-between"><span>누르개를 <b id="tv" style="color:var(--accent);font-size:20px">12</b>칸까지 밀기</span><span class="hint">남은 기회 <b id="left">3</b>번</span></div>
+          <input type="range" id="target" min="1" max="12" step="1" value="12" aria-label="남길 칸 수">
+          <div class="stats">
+            <div class="stat co"><small>공기의 부피</small><b id="vol">12칸</b><em id="volf">처음 그대로</em></div>
+            <div class="stat wa"><small>공기의 압력</small><b id="pres">1배</b><em id="presf">처음 그대로</em></div>
+          </div>
+          <div class="row"><button class="btn primary" id="run" style="flex:1">▶ 작동!</button><button class="btn" id="back">누르개 되돌리기</button></div>
+          <table class="tbl"><thead><tr><th>회</th><th>공기통</th><th>남은 칸</th><th>압력</th><th>결과</th></tr></thead><tbody id="log"></tbody></table></div>
+        <div class="step lock" id="s4"><div class="sh"><i>4</i>설명 쓰기</div>
+          <div class="hint">① 누르개를 밀었을 때 공기의 부피와 압력은 각각 어떻게 변했나요? 둘은 어떤 관계인가요?</div>
+          <textarea id="e1" maxlength="800"></textarea>
+          <div class="hint">② 압력이 커진 까닭을 입자 모형으로 설명하시오.<br>(예: 입자의 개수, 입자 사이의 거리, 입자가 벽에 충돌하는 횟수가 어떻게 되는지 넣어 쓰시오)</div>
+          <textarea id="e2" maxlength="800" style="min-height:100px"></textarea>
+          <button class="btn primary" id="submit">제출하기</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="login"><form class="box" id="lf">
+  <h2>기체 놀이공원 설계소</h2>
+  <ul class="hint">
+    <li>놀이기구 4개 중 <b>1개</b>를 골라 완성합니다.</li>
+    <li>시험 작동은 <b>3번</b>뿐이고, 모든 시도는 선생님께 기록됩니다.</li>
+    <li>시간은 <b>25분</b>입니다. 시간이 끝나면 쓴 내용까지 자동으로 제출됩니다.</li>
+    <li>다른 앱이나 페이지로 나가면 나간 횟수와 시간이 기록됩니다.</li>
+  </ul>
+  <input id="sid" inputmode="numeric" autocomplete="off" placeholder="학번 5자리 (예: 10302)">
+  <input id="snm" autocomplete="off" placeholder="이름">
+  <div class="err" id="lerr"></div>
+  <button class="btn primary" id="lbtn">시작하기</button></form></div>
+
+<div class="ov" id="confirmOv" hidden><div class="box">
+  <h2>정말 제출할까요?</h2><p id="cmsg">제출하면 더 이상 고칠 수 없습니다.</p>
+  <div class="row"><button class="btn primary" id="cyes" style="flex:1">제출하기</button><button class="btn" id="cno" style="flex:1">돌아가기</button></div></div></div>
+
+<div class="ov" id="doneOv" hidden><div class="box done" style="width:min(640px,100%)">
+  <h2 id="dtitle">제출했습니다</h2><p id="dmsg" class="hint"></p>
+  <canvas id="cert" width="900" height="560"></canvas>
+  <a class="btn primary" id="dl" download="인증카드.png" style="text-align:center;text-decoration:none;display:block">인증 카드 이미지로 저장</a></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* ===== config ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzxidFObjB_nal8fful5in5GxgHwJi3Z-m6oFv0sCsjhnV1aVi1s2eu81ql-xV9R6Nq/exec';
+const MAX_TRIES = 3, N0 = 30;
+const RIDES = {
+  lift:   {no:1,name:'에어 리프트',target:2,line:'공기 주머니로 자동차 들어 올리기',
+    key:'공기 주머니로 자동차를 <b>노란 구역</b>까지 들어 올리세요. 공기통의 압력이 <b>처음의 2배</b>가 되면 자동차가 노란 구역 안에 딱 들어갑니다.',
+    ok:'자동차가 노란 구역 안에 딱 멈췄어요',under:'노란 구역까지 올라가지 못했어요',over:'노란 구역을 지나쳐 너무 높이 올라갔어요'},
+  cannon: {no:2,name:'공기 대포',target:3,line:'압축 공기로 공을 쏘아 과녁 맞히기',
+    key:'압축 공기로 공을 쏘아 <b>과녁 한가운데</b>를 맞히세요. 공기통의 압력이 <b>처음의 3배</b>가 되면 공이 과녁 한가운데에 떨어집니다.',
+    ok:'과녁 한가운데 명중!',under:'공이 과녁 앞에 떨어졌어요',over:'공이 과녁을 넘어갔어요'},
+  chair:  {no:3,name:'바운스 의자',target:4,line:'손님을 튕겨 천장의 별에 닿게 하기',
+    key:'의자 밑 공기통을 눌렀다 놓으면 손님이 튀어 올라요. 공기통의 압력이 <b>처음의 4배</b>가 되면 손님이 <b>천장의 별</b>에 딱 닿습니다.',
+    ok:'손님이 별에 딱 닿았어요',under:'손님이 별에 닿지 못했어요',over:'손님이 천장에 부딪혔어요'},
+  bumper: {no:4,name:'에어 범퍼카',target:6,line:'범퍼카를 결승선에 딱 멈추게 하기',
+    key:'공기 발사대로 범퍼카를 출발시켜 <b>결승선</b>에 딱 멈추게 하세요. 공기통의 압력이 <b>처음의 6배</b>가 되면 결승선에 멈춥니다.',
+    ok:'범퍼카가 결승선에 딱 멈췄어요',under:'범퍼카가 결승선 전에 멈췄어요',over:'범퍼카가 벽에 부딪혔어요'}
+};
+const COMMON = ' 덜 누르면 모자라고, 더 누르면 지나쳐요. 시험 작동은 <b>3번</b>뿐이에요.';
+const LEAK_MSG = '누를수록 공기가 새어 나가 압력이 거의 그대로예요';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => { const t=$('toast'); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,2600); };
+const gcd = (a,b) => b ? gcd(b,a%b) : a;
+const frac = (n,d) => { const g=gcd(n,d); n/=g; d/=g; return d===1 ? `${n}` : `${n}/${d}`; };
+
+/* ===== state ===== */
+const S = {sid:'',name:'',ride:null,part:null,v:12,plan:12,tries:[],seq:0,deadline:0,offset:0,locked:false,
+  away:{n:0,sec:0,since:0},anim:null,launch:null,result:null,started:false};
+const store = {
+  key: () => 'gp_'+S.sid,
+  load(){ try{ return JSON.parse(localStorage.getItem(this.key())||'null'); }catch(e){ return null; } },
+  save(){ try{ localStorage.setItem(this.key(), JSON.stringify({pred:$('pred').value,e1:$('e1').value,e2:$('e2').value,seq:S.seq,ride:S.ride,outbox})); }catch(e){} }
+};
+
+/* ===== network: retry with backoff + persisted outbox ===== */
+let outbox = [], flushing = false;
+async function api(action, data){
+  const body = JSON.stringify(Object.assign({action, sid:S.sid, name:S.name}, data||{}));
+  let wait = 1500 + Math.random()*1500;
+  for(let i=0;i<5;i++){
+    try{
+      const r = await fetch(API_URL,{method:'POST',body,headers:{'Content-Type':'text/plain;charset=utf-8'}});
+      const j = await r.json();
+      return j;
+    }catch(e){ await new Promise(res=>setTimeout(res,wait)); wait*=2; }
+  }
+  throw new Error('network');
+}
+function setSv(cls,txt){ const e=$('sv'); e.className='sv '+cls; e.textContent=txt; }
+function enqueue(item){
+  if(item.action==='save') outbox = outbox.filter(x=>x.action!=='save');
+  outbox.push(item); store.save(); flush();
+}
+async function flush(){
+  if(flushing || !outbox.length) return;
+  flushing = true; setSv('ing','저장 중…');
+  while(outbox.length){
+    const it = outbox[0];
+    try{
+      const j = await api(it.action, it.data);
+      outbox.shift(); store.save();
+      if(j && j.locked){ lockOut(j.status||'제출완료'); break; }
+    }catch(e){ setSv('bad','저장 실패 · 다시 시도 중'); flushing=false; setTimeout(flush, 6000+Math.random()*4000); return; }
+  }
+  flushing = false; if(!outbox.length) setSv('ok','저장됨');
+}
+function awayNow(){ return {n:S.away.n, sec:Math.round(S.away.sec + (S.away.since ? (Date.now()-S.away.since)/1000 : 0))}; }
+function queueSave(){
+  if(!S.started || S.locked) return;
+  S.seq++;
+  enqueue({action:'save', data:{seq:S.seq, ride:S.ride, pred:$('pred').value, e1:$('e1').value, e2:$('e2').value, away:awayNow()}});
+}
+let saveTimer=0;
+function onType(){ store.save(); setSv('ing','저장 대기…'); clearTimeout(saveTimer); saveTimer=setTimeout(queueSave, 2000); unlock(); }
+
+/* ===== ride UI ===== */
+const icon = k => {
+  const c='#9db3bd', a='#ffcf4a', w='#ff9a5c';
+  if(k==='lift') return `<svg viewBox="0 0 160 70"><rect x="50" y="44" width="60" height="20" rx="8" fill="#2b4a5a" stroke="#7cc4ff"/><rect x="45" y="20" width="70" height="18" rx="6" fill="${w}"/><rect x="60" y="8" width="40" height="14" rx="5" fill="${w}"/><rect x="40" y="2" width="80" height="40" fill="none" stroke="${a}" stroke-dasharray="4 3"/></svg>`;
+  if(k==='cannon') return `<svg viewBox="0 0 160 70"><rect x="10" y="40" width="40" height="18" rx="4" fill="${c}" transform="rotate(-25 30 50)"/><path d="M40 35 Q85 -5 125 50" fill="none" stroke="${w}" stroke-dasharray="4 4"/><circle cx="130" cy="52" r="12" fill="none" stroke="${a}" stroke-width="3"/><circle cx="130" cy="52" r="4" fill="${a}"/></svg>`;
+  if(k==='chair') return `<svg viewBox="0 0 160 70"><line x1="10" y1="4" x2="150" y2="4" stroke="${c}"/><path d="M80 8 l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="${a}"/><circle cx="80" cy="40" r="7" fill="${w}"/><rect x="62" y="52" width="36" height="14" rx="5" fill="#2b4a5a" stroke="#7cc4ff"/></svg>`;
+  return `<svg viewBox="0 0 160 70"><line x1="0" y1="62" x2="160" y2="62" stroke="${c}"/><rect x="18" y="38" width="40" height="18" rx="7" fill="${w}"/><line x1="115" y1="30" x2="115" y2="62" stroke="${a}" stroke-width="3" stroke-dasharray="4 3"/><rect x="150" y="20" width="8" height="42" fill="${c}"/></svg>`;
+};
+$('pick').innerHTML = Object.entries(RIDES).map(([k,r])=>`<button class="rc" data-r="${k}">${icon(k)}<b>${r.name}</b><span>${r.line} · 압력 ${r.target}배</span></button>`).join('');
+function renderTabs(){
+  $('tabs').innerHTML = Object.entries(RIDES).map(([k,r])=>`<button class="tab" data-r="${k}" aria-selected="${S.ride===k}" ${S.tries.length && S.ride!==k ? 'disabled':''}><span class="n">${r.no}</span><span class="t">${r.name}</span></button>`).join('');
+}
+function chooseRide(k){
+  if(S.locked || S.anim) return;
+  if(S.tries.length && k!==S.ride){ toast('시험 작동을 시작해서 놀이기구를 바꿀 수 없어요'); return; }
+  S.ride = k; S.result=null; S.launch=null;
+  const r = RIDES[k];
+  $('rtitle').innerHTML = `${r.no}. <span class="ac">${r.name}</span>`;
+  $('rkey').innerHTML = r.key + COMMON;
+  $('pickView').hidden = true; $('workView').hidden = false;
+  renderTabs(); resetPiston(); unlock(); queueSave();
+}
+$('pick').onclick = e => { const b=e.target.closest('.rc'); if(b) chooseRide(b.dataset.r); };
+$('tabs').onclick = e => { const b=e.target.closest('.tab'); if(b && !b.disabled) chooseRide(b.dataset.r); };
+$('change').onclick = () => { if(S.tries.length){ toast('시험 작동을 시작해서 바꿀 수 없어요'); return; } S.ride=null; $('workView').hidden=true; $('pickView').hidden=false; renderTabs(); };
+
+const PARTS=[{id:'sealed',name:'막힌 공기통',sub:'입구가 꽉 막혀 있음'},{id:'leaky',name:'구멍 난 공기통',sub:'옆에 작은 구멍이 있음'}];
+const partSvg=l=>`<svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="48" rx="4" fill="#162a36" stroke="#9db3bd" stroke-width="2"/><rect x="20" y="20" width="24" height="5" fill="#9db3bd"/><line x1="32" y1="2" x2="32" y2="20" stroke="#9db3bd" stroke-width="3"/>${[0,1,2,3,4].map(i=>`<circle cx="${25+(i*7)%15}" cy="${32+i*4.5}" r="2" fill="#7cc4ff"/>`).join('')}${l?'<circle cx="44" cy="48" r="3" fill="#ff5d6c"/>':''}</svg>`;
+$('parts').innerHTML=PARTS.map(p=>`<button class="part" data-p="${p.id}" aria-pressed="false">${partSvg(p.id==='leaky')}<b>${p.name}</b><small>${p.sub}</small></button>`).join('');
+$('parts').onclick=e=>{const b=e.target.closest('.part'); if(!b||S.anim||S.locked) return; S.part=b.dataset.p; document.querySelectorAll('.part').forEach(x=>x.setAttribute('aria-pressed',x===b)); resetPiston(); unlock();};
+
+/* ===== physics view ===== */
+const pressure = () => S.part==='leaky' ? parts.length/N0*12/S.v : 12/S.v;
+function presText(){
+  if(S.part==='leaky'){ const p=pressure(); return [`약 ${p.toFixed(1)}배`, S.v<12?'공기가 새어 나가는 중':'처음 그대로']; }
+  if(S.v===12) return ['1배','처음 그대로'];
+  const f=frac(12,S.v); return [`${f}배`, f.includes('/') ? `약 ${(12/S.v).toFixed(1)}배` : `처음의 ${f}배`];
+}
+function upd(){
+  $('vol').textContent=S.v+'칸'; $('volf').textContent=S.v===12?'처음 그대로':'처음의 '+frac(S.v,12);
+  const [a,b]=presText(); $('pres').textContent=a; $('presf').textContent=b;
+  $('tv').textContent=S.plan; $('left').textContent=MAX_TRIES-S.tries.length;
+  $('run').disabled = S.locked || S.tries.length>=MAX_TRIES || !!S.anim || !!S.launch && S.launch.t<1 || !S.part;
+}
+function unlock(){
+  $('s1').classList.toggle('done',!!S.part);
+  const p=$('pred').value.trim().length>=5;
+  $('s2').classList.toggle('lock',!S.part && !S.tries.length); $('s2').classList.toggle('done',p);
+  $('s3').classList.toggle('lock',!p && !S.tries.length); $('s3').classList.toggle('done',S.tries.length>0);
+  $('s4').classList.toggle('lock',!S.tries.length); $('s4').classList.toggle('done',!!($('e1').value.trim()&&$('e2').value.trim()));
+  $('change').hidden = !!S.tries.length;
+  upd();
+}
+function renderLog(){
+  $('log').innerHTML = S.tries.length ? S.tries.map((r,i)=>`<tr><td>${i+1}</td><td>${r.part==='sealed'?'막힌':'구멍 난'}</td><td>${r.v}칸</td><td>${esc(r.p)}</td><td class="${r.ok?'ok':'no'}">${r.ok?'성공':'실패'}</td></tr>`).join('') : '<tr><td colspan="5" class="hint">아직 기록이 없어요</td></tr>';
+}
+
+const cv=$('cv'), cx=cv.getContext('2d'); let W=0,H=0;
+let parts=[], escaping=[], hits=[];
+function geo(){ const cw=Math.min(W*.13,120), ch=H*.6, x=W*.14-cw/2+20, y=H*.2; return {x,y,cw,ch,cell:ch/12}; }
+function gasBox(){ const g=geo(); return {l:g.x+4,r:g.x+g.cw-4,t:g.y+(12-S.v)*g.cell+8,b:g.y+g.ch-4}; }
+function seed(){ const b=gasBox(); parts=[]; for(let i=0;i<N0;i++){ const a=Math.random()*6.283; parts.push({x:b.l+Math.random()*(b.r-b.l),y:b.t+Math.random()*(b.b-b.t),vx:Math.cos(a)*90,vy:Math.sin(a)*90}); } }
+function resize(){ const r=cv.getBoundingClientRect(), d=devicePixelRatio||1; W=r.width; H=r.height; cv.width=W*d; cv.height=H*d; cx.setTransform(d,0,0,d,0,0); seed(); }
+const ro = new ResizeObserver(resize); ro.observe(cv);
+
+function pos(P){ const t=RIDES[S.ride]?.target||2; return Math.max(0,Math.min(1,(P-1)/(t-1)*0.6)); }
+function step(dt){
+  const b=gasBox(), now=performance.now();
+  for(const p of parts){ p.x+=p.vx*dt; p.y+=p.vy*dt;
+    if(p.x<b.l){p.x=b.l;p.vx=Math.abs(p.vx);hits.push(now)} if(p.x>b.r){p.x=b.r;p.vx=-Math.abs(p.vx);hits.push(now)}
+    if(p.y<b.t){p.y=b.t;p.vy=Math.abs(p.vy);hits.push(now)} if(p.y>b.b){p.y=b.b;p.vy=-Math.abs(p.vy);hits.push(now)} }
+  hits=hits.filter(t=>now-t<1000);
+  if(S.part==='leaky'){ const want=Math.max(3,Math.round(N0*S.v/12)), g=geo();
+    while(parts.length>want){ parts.pop(); escaping.push({x:g.x+g.cw,y:g.y+g.ch*.85,vx:60+Math.random()*60,vy:(Math.random()-.5)*60,a:1}); } }
+  for(const e of escaping){ e.x+=e.vx*dt; e.y+=e.vy*dt; e.a-=dt*.7; } escaping=escaping.filter(e=>e.a>0);
+  if(S.anim){ const t=Math.min(1,(now-S.anim.t0)/1600); S.v=Math.round(12+(S.anim.to-12)*t);
+    if(t>=1){ S.anim=null; S.launch={t0:now,t:0,to:pos(pressure())}; } upd(); }
+  if(S.launch && S.launch.t<1){ S.launch.t=Math.min(1,(now-S.launch.t0)/(S.ride==='lift'?1:1300)); if(S.launch.t>=1) finish(); }
+}
+function rr(x,y,w,h,r){ cx.beginPath(); cx.roundRect(x,y,w,h,r); }
+function carShape(x,y,w,col){ cx.fillStyle=col; rr(x-w*.5,y-6,w,30,8); cx.fill(); rr(x-w*.28,y-30,w*.56,28,10); cx.fill();
+  cx.fillStyle='#bfe3ff'; cx.fillRect(x-w*.22,y-25,w*.2,16); cx.fillRect(x+w*.02,y-25,w*.2,16);
+  cx.fillStyle='#1a1a1a'; for(const s of[-.3,.3]){ cx.beginPath(); cx.arc(x+s*w,y+24,10,0,7); cx.fill(); } }
+function draw(){
+  cx.clearRect(0,0,W,H); const g=geo(), gy=H*.9;
+  cx.fillStyle='#0b1822'; cx.fillRect(0,gy,W,H-gy); cx.strokeStyle='#27414f'; cx.lineWidth=1; cx.beginPath(); cx.moveTo(0,gy); cx.lineTo(W,gy); cx.stroke();
+  // cylinder
+  cx.fillStyle='rgba(124,196,255,.06)'; cx.fillRect(g.x,g.y,g.cw,g.ch);
+  cx.strokeStyle='#9db3bd'; cx.lineWidth=2; cx.strokeRect(g.x,g.y,g.cw,g.ch);
+  cx.font='12px "IBM Plex Mono"'; cx.fillStyle='#9db3bd'; cx.textAlign='right';
+  for(let i=0;i<=12;i++){ const y=g.y+g.ch-i*g.cell; cx.beginPath(); cx.moveTo(g.x-8,y); cx.lineTo(g.x,y); cx.stroke(); if(i%3===0) cx.fillText(i,g.x-12,y+4); }
+  if(S.plan<12 && !S.anim && S.v===12){ const y=g.y+(12-S.plan)*g.cell; cx.setLineDash([6,5]); cx.strokeStyle='#ffcf4a'; cx.beginPath(); cx.moveTo(g.x-4,y); cx.lineTo(g.x+g.cw+4,y); cx.stroke(); cx.setLineDash([]); }
+  const py=g.y+(12-S.v)*g.cell; cx.fillStyle='#c9d6dc'; cx.fillRect(g.x+2,py,g.cw-4,8); cx.fillRect(g.x+g.cw/2-4,g.y-46,8,py-g.y+46); cx.fillRect(g.x+g.cw/2-26,g.y-52,52,8);
+  if(S.part==='leaky'){ cx.fillStyle='#ff5d6c'; cx.beginPath(); cx.arc(g.x+g.cw,g.y+g.ch*.85,5,0,7); cx.fill(); }
+  for(const p of parts){ cx.fillStyle='#7cc4ff'; cx.beginPath(); cx.arc(p.x,p.y,4.5,0,7); cx.fill(); }
+  for(const e of escaping){ cx.fillStyle=`rgba(124,196,255,${e.a})`; cx.beginPath(); cx.arc(e.x,e.y,4.5,0,7); cx.fill(); }
+  cx.textAlign='left'; cx.font='600 14px "IBM Plex Sans KR"'; cx.fillStyle='#9db3bd'; cx.fillText('공기통 (12칸)',g.x,g.y-62);
+  // machine area
+  const x0=g.x+g.cw+70, x1=W-24, L=x1-x0, tubeY=g.y+g.ch+40;
+  const mx = S.ride==='lift' ? x0+L*.55 : S.ride==='chair' ? x0+L*.5 : x0+90;
+  cx.strokeStyle='#4a6676'; cx.lineWidth=8; cx.lineCap='round'; cx.beginPath(); cx.moveTo(g.x+g.cw/2,g.y+g.ch); cx.lineTo(g.x+g.cw/2,tubeY); cx.lineTo(mx,tubeY); cx.lineTo(mx,gy-8); cx.stroke(); cx.lineWidth=2;
+  const gr=Math.min(40,W*.045), gx=Math.max(g.x+g.cw+gr+18,(g.x+g.cw/2+mx)/2), gyy=tubeY-gr-12, P=pressure(), ang=Math.PI*.75+Math.min(P-1,7)/7*Math.PI*1.5;
+  cx.fillStyle='#0f1d27'; cx.strokeStyle='#ffcf4a'; cx.beginPath(); cx.arc(gx,gyy,gr,0,7); cx.fill(); cx.stroke();
+  cx.strokeStyle='#ff9a5c'; cx.lineWidth=3; cx.beginPath(); cx.moveTo(gx,gyy); cx.lineTo(gx+Math.cos(ang)*gr*.8,gyy+Math.sin(ang)*gr*.8); cx.stroke(); cx.lineWidth=2;
+  cx.fillStyle='#eef4f6'; cx.textAlign='center'; cx.font='600 13px "IBM Plex Sans KR"'; cx.fillText('압력계',gx,gyy+gr+16);
+  if(!S.ride){ cx.fillStyle='#9db3bd'; cx.font='22px "Do Hyeon"'; cx.fillText('오른쪽에서 놀이기구를 고르세요', x0+L/2, H*.45); return; }
+  const lt = S.launch ? S.launch.t : 0, lp = S.launch ? S.launch.to : 0, yel='#ffcf4a';
+  cx.textAlign='left'; cx.font='600 14px "IBM Plex Sans KR"';
+  if(S.ride==='lift'){
+    const maxH=H*.5, cw=Math.min(L*.5,190), h=pos(P)*maxH, hT=.6*maxH;
+    const cT=gy-(20+hT)-36, zt=cT-40, zb=cT+34+10;
+    cx.fillStyle='rgba(255,207,74,.16)'; cx.fillRect(mx-cw*.62,zt,cw*1.24,zb-zt); cx.strokeStyle=yel; cx.setLineDash([5,4]); cx.strokeRect(mx-cw*.62,zt,cw*1.24,zb-zt); cx.setLineDash([]);
+    cx.fillStyle=yel; cx.fillText('노란 구역',mx+cw*.62+6,(zt+zb)/2+5);
+    const bagH=20+h; cx.fillStyle='#2b4a5a'; cx.strokeStyle='#7cc4ff'; rr(mx-cw*.45,gy-bagH,cw*.9,bagH,14); cx.fill(); cx.stroke();
+    const by=gy-bagH-6; cx.fillStyle='#9db3bd'; cx.fillRect(mx-cw*.55,by,cw*1.1,6); carShape(mx,by-30,cw,'#ff9a5c');
+  } else if(S.ride==='cannon'){
+    const sx=mx, tx=mx+(L-110)*.6, d=lp*(L-110), bx=sx+d*lt, peak=Math.max(30,d*.45), byy=gy-30-4*peak*lt*(1-lt)*(lp>0?1:0);
+    cx.fillStyle='#9db3bd'; cx.fillRect(x1-8,gy-140,8,140);
+    cx.strokeStyle=yel; cx.lineWidth=3; for(const r of[26,16,6]){ cx.beginPath(); cx.ellipse(tx,gy-4,r*1.4,r*.45,0,0,7); cx.stroke(); } cx.lineWidth=2;
+    cx.fillStyle=yel; cx.textAlign='center'; cx.fillText('과녁',tx,gy+20);
+    cx.save(); cx.translate(sx,gy-24); cx.rotate(-.5); cx.fillStyle='#9db3bd'; rr(-10,-12,60,24,6); cx.fill(); cx.restore();
+    cx.fillStyle='#4a6676'; rr(sx-26,gy-24,52,24,6); cx.fill();
+    cx.fillStyle='#ff9a5c'; cx.beginPath(); cx.arc(S.launch?bx:sx+30,S.launch?byy:gy-44,10,0,7); cx.fill();
+  } else if(S.ride==='chair'){
+    const top=H*.2, base=gy-60, maxH=base-top-40, sY=base-.6*maxH;
+    cx.strokeStyle='#9db3bd'; cx.lineWidth=4; cx.beginPath(); cx.moveTo(mx-120,top); cx.lineTo(mx+120,top); cx.stroke(); cx.lineWidth=2;
+    cx.fillStyle='#9db3bd'; cx.textAlign='center'; cx.fillText('천장',mx+150,top+5);
+    cx.fillStyle=yel; cx.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?9:22; cx.lineTo(mx+Math.cos(a)*r, sY-34+Math.sin(a)*r); } cx.closePath(); cx.fill();
+    cx.setLineDash([4,4]); cx.strokeStyle=yel; cx.beginPath(); cx.moveTo(mx-90,sY-34); cx.lineTo(mx+90,sY-34); cx.stroke(); cx.setLineDash([]);
+    const h = lp*maxH*Math.sin(Math.min(lt,1)*Math.PI/2);
+    cx.fillStyle='#2b4a5a'; cx.strokeStyle='#7cc4ff'; rr(mx-60,gy-40,120,40,12); cx.fill(); cx.stroke();
+    cx.fillStyle='#9db3bd'; cx.fillRect(mx-50,gy-56,100,14);
+    const hy=base-h; cx.fillStyle='#ff9a5c'; cx.beginPath(); cx.arc(mx,hy-34,13,0,7); cx.fill(); rr(mx-14,hy-20,28,30,8); cx.fill();
+  } else {
+    const fx=mx+40+(L-150)*.6, d=lp*(L-150), carX=mx+40+d*(1-Math.pow(1-lt,2)), cw=Math.min(110,L*.25);
+    cx.fillStyle='#9db3bd'; cx.fillRect(x1-10,gy-120,10,120);
+    cx.strokeStyle=yel; cx.lineWidth=4; cx.setLineDash([8,6]); cx.beginPath(); cx.moveTo(fx,gy-110); cx.lineTo(fx,gy); cx.stroke(); cx.setLineDash([]); cx.lineWidth=2;
+    cx.fillStyle=yel; cx.textAlign='center'; cx.fillText('결승선',fx,gy-118);
+    cx.fillStyle='#4a6676'; rr(mx-24,gy-36,48,36,6); cx.fill();
+    carShape(Math.min(carX, x1-10-cw*.5), gy-34, cw, '#ff9a5c');
+  }
+  if(S.result && !S.anim && (!S.launch||S.launch.t>=1)){ cx.textAlign='center'; cx.font='32px "Do Hyeon"'; cx.fillStyle=S.result.ok?'#6be3a2':'#ff5d6c'; cx.fillText(S.result.ok?'성공!':'실패',(x0+x1)/2,40); cx.font='500 16px "IBM Plex Sans KR"'; cx.fillStyle='#eef4f6'; cx.fillText(S.result.msg,(x0+x1)/2,66); }
+  cx.textAlign='left'; cx.font='13px "IBM Plex Sans KR"'; cx.fillStyle='#9db3bd'; cx.fillText(`벽 충돌 ${hits.length}회/초`,12,H-12);
+}
+let last=performance.now();
+(function loop(t){ step(Math.min(.05,(t-last)/1000)); last=t; if(W) draw(); requestAnimationFrame(loop); })(last);
+
+function finish(){
+  const r=RIDES[S.ride], P=12/S.v; let ok=false, msg;
+  if(S.part==='leaky') msg=LEAK_MSG;
+  else if(S.v===12/r.target){ ok=true; msg=r.ok; }
+  else msg = P<r.target ? r.under : r.over;
+  S.result={ok,msg};
+  const t={ride:S.ride,part:S.part,v:S.v,p:presText()[0],ok};
+  S.tries.push(t); renderLog(); renderTabs(); unlock();
+  enqueue({action:'try', data:{n:S.tries.length, ride:S.ride, part:S.part, v:S.v}});
+  queueSave();
+}
+function resetPiston(){ S.v=12; S.result=null; S.launch=null; escaping=[]; if(W) seed(); upd(); }
+$('target').oninput=e=>{ S.plan=+e.target.value; upd(); };
+$('run').onclick=()=>{ if(S.tries.length>=MAX_TRIES||S.locked) return; resetPiston(); S.anim={t0:performance.now(),to:S.plan}; upd(); };
+$('back').onclick=()=>{ if(!S.anim && !(S.launch&&S.launch.t<1)) resetPiston(); };
+['pred','e1','e2'].forEach(id=>{ $(id).oninput=onType; $(id).onblur=()=>{ clearTimeout(saveTimer); queueSave(); }; });
+
+/* ===== away tracking + heartbeat ===== */
+document.addEventListener('visibilitychange',()=>{
+  if(!S.started||S.locked) return;
+  if(document.hidden){ S.away.n++; S.away.since=Date.now(); clearTimeout(saveTimer); queueSave(); }
+  else if(S.away.since){ S.away.sec+=(Date.now()-S.away.since)/1000; S.away.since=0; queueSave(); }
+});
+function heartbeat(){
+  if(S.started && !S.locked && !flushing) api('ping',{away:awayNow()}).then(j=>{ if(j&&j.locked) lockOut(j.status); if(j&&j.reset) location.reload(); }).catch(()=>{});
+  setTimeout(heartbeat, 25000+Math.random()*15000);
+}
+
+/* ===== timer ===== */
+function tick(){
+  if(!S.started||S.locked) return;
+  const s=Math.max(0,Math.round((S.deadline-(Date.now()+S.offset))/1000));
+  $('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  $('clock').classList.toggle('low',s<=180);
+  if(s<=0) doSubmit(true);
+}
+
+/* ===== login / restore ===== */
+$('lf').onsubmit=async e=>{
+  e.preventDefault();
+  const sid=$('sid').value.replace(/\s/g,''), nm=$('snm').value.replace(/\s/g,'');
+  if(!/^\d{5}$/.test(sid)){ $('lerr').textContent='학번 5자리를 숫자로 입력하세요.'; return; }
+  if(!nm){ $('lerr').textContent='이름을 입력하세요.'; return; }
+  S.sid=sid; S.name=nm; $('lbtn').disabled=true; $('lerr').textContent='확인 중…';
+  let j; try{ j=await api('login'); }catch(err){ $('lerr').textContent='연결이 안 됩니다. 와이파이를 확인하고 다시 누르세요.'; $('lbtn').disabled=false; return; }
+  $('lbtn').disabled=false;
+  if(!j.ok){ $('lerr').textContent=j.error||'로그인할 수 없습니다.'; return; }
+  S.offset=j.serverNow-Date.now(); S.deadline=j.deadline;
+  const loc=store.load();
+  outbox = (loc && loc.outbox) || [];
+  S.tries = (j.tries||[]).map(t=>({ride:t.ride,part:t.part,v:t.v,p:t.p,ok:t.ok}));
+  const useLocal = loc && (loc.seq||0) > (j.seq||0);
+  $('pred').value = useLocal ? loc.pred : (j.pred||''); $('e1').value = useLocal ? loc.e1 : (j.e1||''); $('e2').value = useLocal ? loc.e2 : (j.e2||'');
+  S.seq = Math.max(j.seq||0, (loc&&loc.seq)||0);
+  S.away.n = j.away?.n||0; S.away.sec = j.away?.sec||0;
+  $('me').textContent=`${sid} ${nm}`; $('login').hidden=true; S.started=true;
+  if(j.locked){ lockOut(j.status); return; }
+  const ride = j.ride || (useLocal && loc.ride) || (S.tries[0]&&S.tries[0].ride);
+  renderLog(); renderTabs();
+  if(ride && RIDES[ride]) chooseRide(ride);
+  if(S.tries.length){ S.part=S.tries[S.tries.length-1].part; document.querySelectorAll('.part').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===S.part)); }
+  unlock(); flush(); if(useLocal) queueSave();
+  setInterval(tick,1000); tick(); setTimeout(heartbeat, 5000+Math.random()*10000);
+};
+
+/* ===== submit ===== */
+$('submit').onclick=()=>{
+  const empty=!$('e1').value.trim()||!$('e2').value.trim();
+  $('cmsg').textContent = empty ? '아직 비어 있는 설명 칸이 있어요. 그래도 제출할까요? 제출하면 더 이상 고칠 수 없습니다.' : '제출하면 더 이상 고칠 수 없습니다.';
+  $('confirmOv').hidden=false;
+};
+$('cno').onclick=()=>$('confirmOv').hidden=true;
+$('cyes').onclick=()=>{ $('confirmOv').hidden=true; doSubmit(false); };
+async function doSubmit(auto){
+  if(S.locked) return; S.locked=true; clearTimeout(saveTimer);
+  S.seq++;
+  outbox=outbox.filter(x=>x.action!=='save');
+  outbox.push({action:'submit',data:{seq:S.seq,auto,ride:S.ride,pred:$('pred').value,e1:$('e1').value,e2:$('e2').value,away:awayNow()}});
+  store.save(); showDone(auto ? '시간이 끝나 자동으로 제출했습니다' : '제출했습니다');
+  await flush();
+}
+function lockOut(status){ if(!$('doneOv').hidden) return; S.locked=true; showDone(status==='시간종료'?'시간이 끝나 제출되었습니다':'이미 제출했습니다'); }
+function showDone(title){
+  S.locked=true; $('dtitle').textContent=title; upd();
+  $('dmsg').textContent = outbox.length ? '선생님께 보내는 중입니다. 이 화면을 닫지 말고 잠시 기다려 주세요.' : '선생님께 저장되었습니다. 아래 인증 카드를 저장해 두세요.';
+  drawCert(); $('doneOv').hidden=false;
+  const iv=setInterval(()=>{ if(!outbox.length){ $('dmsg').textContent='선생님께 저장되었습니다. 아래 인증 카드를 저장해 두세요.'; clearInterval(iv); } },1000);
+}
+function drawCert(){
+  const c=$('cert'), x=c.getContext('2d'), r=RIDES[S.ride]||{name:'-'}, best=S.tries.find(t=>t.ok);
+  x.fillStyle='#0f1d27'; x.fillRect(0,0,900,560); x.strokeStyle='#ffcf4a'; x.lineWidth=4; x.strokeRect(8,8,884,544);
+  x.fillStyle='#ffcf4a'; x.font='40px "Do Hyeon"'; x.fillText('놀이기구 설계 인증 카드',40,70);
+  x.fillStyle='#eef4f6'; x.font='700 28px "IBM Plex Sans KR"'; x.fillText(`${S.sid}  ${S.name}`,40,120);
+  x.fillStyle=best?'#6be3a2':'#ff9a5c'; x.beginPath(); x.roundRect(660,90,200,44,22); x.fill();
+  x.fillStyle='#08121a'; x.font='700 22px "IBM Plex Sans KR"'; x.textAlign='center'; x.fillText(best?'제작 성공':'제작 참여',760,120); x.textAlign='left';
+  x.fillStyle='#eef4f6'; x.font='22px "IBM Plex Sans KR"'; x.fillText(`놀이기구: ${r.name}   ·   시험 작동 ${S.tries.length}회${best?`   ·   ${S.tries.indexOf(best)+1}번째에 성공`:''}`,40,170);
+  x.font='18px "IBM Plex Sans KR"'; x.fillStyle='#9db3bd';
+  const cols=[40,140,320,480,640]; ['회','공기통','남은 칸','압력','결과'].forEach((h,i)=>x.fillText(h,cols[i],220));
+  S.tries.forEach((t,i)=>{ const y=258+i*38; x.fillStyle='#eef4f6'; x.fillText(i+1,cols[0],y); x.fillText(t.part==='sealed'?'막힌':'구멍 난',cols[1],y); x.fillText(t.v+'칸',cols[2],y); x.fillText(t.p,cols[3],y); x.fillStyle=t.ok?'#6be3a2':'#ff5d6c'; x.fillText(t.ok?'성공':'실패',cols[4],y); });
+  x.fillStyle='#9db3bd'; x.font='16px "IBM Plex Sans KR"'; x.fillText(new Date(Date.now()+S.offset).toLocaleString('ko-KR'),40,520);
+  try{ $('dl').href=c.toDataURL('image/png'); $('dl').download=`인증카드_${S.sid}_${S.name}.png`; }catch(e){}
+}
+window.addEventListener('beforeunload',e=>{ if(outbox.length){ e.preventDefault(); e.returnValue=''; } });
+renderTabs(); renderLog(); upd();
+}
+</script></body></html>
